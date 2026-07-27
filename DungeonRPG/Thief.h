@@ -1,0 +1,15 @@
+#ifndef THIEF_H
+#define THIEF_H
+
+#include "Player.h"
+#include <string>
+#include "monster.h"
+
+class Thief : public Player {
+
+public:
+	Thief(std::string name, int hp, int mp, int power, int defence);
+	void attack(Monster* monster, int& current_monster_HP, int& damaged_monster_HP);
+};
+
+#endif
