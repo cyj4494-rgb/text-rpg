@@ -1,31 +1,33 @@
-#include "Warrior.h"
-#include "Magician.h"
-#include "Archer.h"
-#include "Thief.h"
 #include "main.h"
+
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "Archer.h"
+#include "Magician.h"
+#include "Thief.h"
+#include "Warrior.h"
+#include "bear.h"
+#include "dragon.h"
 #include "item.h"
 #include "potionrecipe.h"
-#include "slime.h"
-#include "bear.h"
 #include "skeleton.h"
-#include "dragon.h"
-
-#include <iostream>
-#include <vector>
-#include <string>
-#include <limits>
-#include <algorithm>
-#include <map>
+#include "slime.h"
 
 using namespace std;
 
 // 템플릿 클래스 인벤토리
-template<typename T>
+template <typename T>
 class Inventory {
 private:
 	T* pItems_;
 	int capacity_;
 	int size_;
+
 public:
 	Inventory(const Inventory& other) {
 		this->capacity_ = other.capacity_;
@@ -53,15 +55,9 @@ public:
 		this->size_ = 0;
 		this->pItems_ = new T[capacity];
 	}
-	~Inventory() {
-		delete[] this->pItems_;
-	}
-	int getItemCode(int i) {
-		return pItems_[i - 1].ItemCode;
-	}
-	string getItemName(int i) {
-		return pItems_[i - 1].name;
-	}
+	~Inventory() { delete[] this->pItems_; }
+	int getItemCode(int i) { return pItems_[i - 1].ItemCode; }
+	string getItemName(int i) { return pItems_[i - 1].name; }
 	void Resize(int newCapacity) {
 		T* newPItems_ = new T[newCapacity];
 		for (int i = 0; i < size_; i++) {
@@ -72,31 +68,34 @@ public:
 		capacity_ = newCapacity;
 	}
 	void AddItem(T Item) {
-		cout << "아이템 추가 시도 ... (현재 " << size_ << "/" << capacity_ << ")" << endl;
+		cout << "아이템 추가 시도 ... (현재 " << size_ << "/" << capacity_ << ")"
+			<< endl;
 		if (size_ == capacity_) {
-			cout << "인벤토리 자동 확장! (" << capacity_ << " -> " << capacity_ * 2 << ")" << endl;
+			cout << "인벤토리 자동 확장! (" << capacity_ << " -> " << capacity_ * 2
+				<< ")" << endl;
 			Resize(capacity_ * 2);
 			pItems_[size_] = Item;
 			size_++;
-			cout << "아이템 추가 완료 (현재 " << size_ << "/" << capacity_ << ")" << endl;
+			cout << "아이템 추가 완료 (현재 " << size_ << "/" << capacity_ << ")"
+				<< endl;
 			SortItems();
 			return;
 		}
 		else {
 			pItems_[size_] = Item;
 			size_++;
-			cout << "아이템 추가 완료 (현재 " << size_ << "/" << capacity_ << ")" << endl;
+			cout << "아이템 추가 완료 (현재 " << size_ << "/" << capacity_ << ")"
+				<< endl;
 			SortItems();
 		}
 	}
 	static bool compareByPrice(const Item& a, const Item& b) {
 		return a.price < b.price;
 	}
-	void SortItems() {
-		sort(pItems_, pItems_ + size_, compareByPrice);
-	}
+	void SortItems() { sort(pItems_, pItems_ + size_, compareByPrice); }
 	void erase(int i) {
-		if (size_ == 1) size_--;
+		if (size_ == 1)
+			size_--;
 		else {
 			for (int j = i; j < size_; j++) {
 				pItems_[j - 1] = pItems_[j];
@@ -108,15 +107,17 @@ public:
 	int FindItemByName(const string& name) const {
 		for (int i = 0; i < size_; i++) {
 			if (pItems_[i].name == name) {
-				return i + 1; // 1-based index
+				return i + 1;  // 1-based index
 			}
 		}
 		return -1;
 	}
 	void PrintAllItems() const {
-		cout << endl << "[ 인벤토리 (" << size_ << "/" << capacity_ << ") ]" << endl;
+		cout << endl
+			<< "[ 인벤토리 (" << size_ << "/" << capacity_ << ") ]" << endl;
 		for (int i = 0; i < size_; i++) {
-			cout << i + 1 << ". " << pItems_[i].name << "(" << pItems_[i].price << "G)" << endl;
+			cout << i + 1 << ". " << pItems_[i].name << "(" << pItems_[i].price
+				<< "G)" << endl;
 		}
 	}
 	const int GetSize() const { return size_; }
@@ -130,9 +131,7 @@ private:
 	const int MAX_STOCK = 3;
 
 public:
-	void AddRecipe(const string& name) {
-		potionStock_[name] = MAX_STOCK;
-	}
+	void AddRecipe(const string& name) { potionStock_[name] = MAX_STOCK; }
 
 	bool DispensePotion(const string& name) {
 		if (potionStock_.find(name) == potionStock_.end()) {
@@ -145,7 +144,8 @@ public:
 		}
 
 		potionStock_[name]--;
-		cout << "-> " << name << " 지급  (남은 재고: " << potionStock_[name] << ")" << endl;
+		cout << "-> " << name << " 지급  (남은 재고: " << potionStock_[name] << ")"
+			<< endl;
 		return true;
 	}
 
@@ -156,12 +156,14 @@ public:
 		}
 
 		if (potionStock_[name] >= MAX_STOCK) {
-			cout << "-> " << name << " 반환 실패: 이미 최대 재고(" << MAX_STOCK << "개)입니다!" << endl;
+			cout << "-> " << name << " 반환 실패: 이미 최대 재고(" << MAX_STOCK
+				<< "개)입니다!" << endl;
 			return false;
 		}
 
 		potionStock_[name]++;
-		cout << "-> " << name << " 공병 반환 (현재 재고: " << potionStock_[name] << ")" << endl;
+		cout << "-> " << name << " 공병 반환 (현재 재고: " << potionStock_[name]
+			<< ")" << endl;
 		return true;
 	}
 
@@ -180,7 +182,8 @@ public:
 			return;
 		}
 		for (const auto& pair : potionStock_) {
-			cout << "- " << pair.first << " : " << pair.second << " / " << MAX_STOCK << "개" << endl;
+			cout << "- " << pair.first << " : " << pair.second << " / " << MAX_STOCK
+				<< "개" << endl;
 		}
 	}
 };
@@ -191,8 +194,8 @@ vector<PotionRecipe> potionrecipe;
 PotionManager potionManager;
 map<int, Monster*> stage;
 
-const Item HPPotionItem = { "HP포션" , 50 , 101 };
-const Item MPPotionItem = { "MP포션" , 50 , 102 };
+const Item HPPotionItem = { "HP포션", 50, 101 };
+const Item MPPotionItem = { "MP포션", 50, 102 };
 
 // 함수 선언
 void PotionShop();
@@ -215,7 +218,8 @@ void setStatus(string& name, int stat[]) {
 		if (stat[0] < 50 || stat[1] < 50) {
 			cout << "HP나 MP의 값이 너무 작습니다. 다시 입력해주세요." << endl;
 		}
-		else break;
+		else
+			break;
 	}
 
 	while (1) {
@@ -224,7 +228,8 @@ void setStatus(string& name, int stat[]) {
 		if (stat[2] < 50 || stat[3] < 50) {
 			cout << "공격력이나 방어력이 너무 작습니다. 다시 입력해주세요." << endl;
 		}
-		else break;
+		else
+			break;
 	}
 	cout << endl;
 }
@@ -240,8 +245,10 @@ void printStatus(string name, int stat[]) {
 }
 
 // 스탯 강화
-void UpdateStatus(bool& isGameStartInV, string name, int stat[], int& HP_PotionInV, int& MP_PotionInV) {
-	cout << "* HP 강화 포션 5개 , MP 강화 포션 5개가 기본 지급되었습니다." << endl;
+void UpdateStatus(bool& isGameStartInV, string name, int stat[],
+	int& HP_PotionInV, int& MP_PotionInV) {
+	cout << "* HP 강화 포션 5개 , MP 강화 포션 5개가 기본 지급되었습니다."
+		<< endl;
 	cout << "============================================" << endl;
 	cout << "<캐릭터 강화>" << endl;
 	cout << "1. HP UP    2. MP UP    3. 공격력 2배" << endl;
@@ -259,7 +266,8 @@ void UpdateStatus(bool& isGameStartInV, string name, int stat[], int& HP_PotionI
 			}
 			stat[0] += 20;
 			HP_PotionInV--;
-			cout << "HP가 20 증가했습니다 . (HP 강화 포션 차감 남은 포션 " << HP_PotionInV << "개)" << endl;
+			cout << "HP가 20 증가했습니다 . (HP 강화 포션 차감 남은 포션 "
+				<< HP_PotionInV << "개)" << endl;
 			break;
 
 		case 2:
@@ -269,7 +277,8 @@ void UpdateStatus(bool& isGameStartInV, string name, int stat[], int& HP_PotionI
 			}
 			stat[1] += 20;
 			MP_PotionInV--;
-			cout << "MP가 20 증가했습니다 . (MP 강화 포션 차감 남은 포션 " << MP_PotionInV << "개)" << endl;
+			cout << "MP가 20 증가했습니다 . (MP 강화 포션 차감 남은 포션 "
+				<< MP_PotionInV << "개)" << endl;
 			break;
 
 		case 3:
@@ -331,16 +340,20 @@ bool Battle(string name, Player* player, Monster* monster, int stat[]) {
 	int current_player_MP = player->getMP();
 
 	cout << endl << "===========================================" << endl;
-	cout << "[ 전투 시작! ] " << name << "(" << player->getJob() << ") vs " << monster->getName() << endl;
+	cout << "[ 전투 시작! ] " << name << "(" << player->getJob() << ") vs "
+		<< monster->getName() << endl;
 	cout << "===========================================" << endl;
 
 	while (true) {
 		int select = 0;
-		cout << endl << "--- 플레이어 턴 (현재 HP: " << current_player_HP << ") ---" << endl;
+		cout << endl
+			<< "--- 플레이어 턴 (현재 HP: " << current_player_HP << ") ---"
+			<< endl;
 		cout << "1. 공격" << endl;
 		cout << "2. 아이템 사용" << endl;
 		cout << "선택: ";
-		cin >> select; cout << endl;
+		cin >> select;
+		cout << endl;
 
 		switch (select) {
 		case 1:
@@ -356,29 +369,37 @@ bool Battle(string name, Player* player, Monster* monster, int stat[]) {
 				inventory.PrintAllItems();
 				cout << "0. 인벤토리 나가기" << endl;
 				cout << "사용할 아이템 번호 : ";
-				cin >> inventoryselectnum; cout << endl;
+				cin >> inventoryselectnum;
+				cout << endl;
 
 				if (inventoryselectnum == 0) break;
 
-				if (inventoryselectnum > inventory.GetSize() || inventoryselectnum <= 0) {
+				if (inventoryselectnum > inventory.GetSize() ||
+					inventoryselectnum <= 0) {
 					cout << "존재하지 않는 아이템 번호입니다." << endl;
 					continue;
 				}
 
 				int itemCode = inventory.getItemCode(inventoryselectnum);
 
-				if (itemCode == 101) { // HP 포션
+				if (itemCode == 101) {  // HP 포션
 					int maxHP = player->getHP();
-					int recoveredHP = (current_player_HP + 50 > maxHP) ? maxHP : current_player_HP + 50;
-					cout << "HP 포션 사용! HP 50 회복 (" << current_player_HP << " -> " << recoveredHP << ")" << endl;
+					int recoveredHP = (current_player_HP + 50 > maxHP)
+						? maxHP
+						: current_player_HP + 50;
+					cout << "HP 포션 사용! HP 50 회복 (" << current_player_HP << " -> "
+						<< recoveredHP << ")" << endl;
 					current_player_HP = recoveredHP;
 					inventory.erase(inventoryselectnum);
 					break;
 				}
-				else if (itemCode == 102) { // MP 포션
+				else if (itemCode == 102) {  // MP 포션
 					int maxMP = player->getMP();
-					int recoveredMP = (current_player_MP + 50 > maxMP) ? maxMP : current_player_MP + 50;
-					cout << "MP 포션 사용! MP 50 회복 (" << current_player_MP << " -> " << recoveredMP << ")" << endl;
+					int recoveredMP = (current_player_MP + 50 > maxMP)
+						? maxMP
+						: current_player_MP + 50;
+					cout << "MP 포션 사용! MP 50 회복 (" << current_player_MP << " -> "
+						<< recoveredMP << ")" << endl;
 					current_player_MP = recoveredMP;
 					inventory.erase(inventoryselectnum);
 					break;
@@ -409,23 +430,25 @@ bool Battle(string name, Player* player, Monster* monster, int stat[]) {
 		cout << endl << "★ 전투 승리!!" << endl;
 		cout << "경험치 +" << monster->getexpReward() << " 획득!";
 		player->addexp(monster->getexpReward());
-		cout << " (현재 경험치 : " << player->getexp() << "/" << player->getmaxexp() << ")" << endl;
+		cout << " (현재 경험치 : " << player->getexp() << "/" << player->getmaxexp()
+			<< ")" << endl;
 
 		if (player->getexp() >= player->getmaxexp()) {
 			player->levelup();
 			cout << endl << "... 레벨업 조건 충족!" << endl;
-			cout << "  -> 레벨 업! lv." << player->getlv() - 1 << " -> lv." << player->getlv() << endl;
+			cout << "  -> 레벨 업! lv." << player->getlv() - 1 << " -> lv."
+				<< player->getlv() << endl;
 			cout << "  -> HP +10, MP +5, 공격력 +5 증가!" << endl;
 		}
 
 		cout << " -> " << monster->getdropItemName() << " 획득!" << endl;
 		cout << " -> 인벤토리에 저장되었습니다." << endl;
 		inventory.AddItem(monster->getDroppedItem());
-		return true; // 승리 리턴
+		return true;  // 승리 리턴
 	}
 	else {
 		cout << endl << "전투 패배..." << endl;
-		return false; // 패배 리턴
+		return false;  // 패배 리턴
 	}
 }
 
@@ -468,7 +491,6 @@ void mainMenu(string name, Player* player, int stat[]) {
 					cout << "게임 클리어!" << endl;
 					return;
 				}
-				
 			}
 
 			delete monster1;
@@ -503,8 +525,10 @@ void setPotion(int count, int* p_HPUPPotion, int* p_MPUPPotion) {
 void ShowAllRecipes() {
 	cout << endl << "=== [ 포션 레시피 목록 ] ===" << endl;
 	for (size_t i = 0; i < potionrecipe.size(); i++) {
-		cout << "- " << potionrecipe[i].name << " : " << potionrecipe[i].grd1 << " x1, " << potionrecipe[i].grd2 << " x1"
-			<< " (현재 재고: " << potionManager.GetStock(potionrecipe[i].name) << "개)" << endl;
+		cout << "- " << potionrecipe[i].name << " : " << potionrecipe[i].grd1
+			<< " x1, " << potionrecipe[i].grd2 << " x1"
+			<< " (현재 재고: " << potionManager.GetStock(potionrecipe[i].name)
+			<< "개)" << endl;
 	}
 }
 
@@ -513,7 +537,8 @@ void SearchByName(string name) {
 	bool found = false;
 	for (size_t i = 0; i < potionrecipe.size(); i++) {
 		if (potionrecipe[i].name == name) {
-			cout << "-> " << potionrecipe[i].name << " : " << potionrecipe[i].grd1 << " x1, " << potionrecipe[i].grd2 << " x1"
+			cout << "-> " << potionrecipe[i].name << " : " << potionrecipe[i].grd1
+				<< " x1, " << potionrecipe[i].grd2 << " x1"
 				<< " (재고: " << potionManager.GetStock(name) << "개)" << endl;
 			found = true;
 			break;
@@ -526,9 +551,11 @@ void SearchByIngredient(string ingredient) {
 	cout << endl;
 	int cnt = 0;
 	for (size_t i = 0; i < potionrecipe.size(); i++) {
-		if (potionrecipe[i].grd1 == ingredient || potionrecipe[i].grd2 == ingredient) {
+		if (potionrecipe[i].grd1 == ingredient ||
+			potionrecipe[i].grd2 == ingredient) {
 			cnt++;
-			cout << "-> " << potionrecipe[i].name << " : " << potionrecipe[i].grd1 << " x1, " << potionrecipe[i].grd2 << " x1" << endl;
+			cout << "-> " << potionrecipe[i].name << " : " << potionrecipe[i].grd1
+				<< " x1, " << potionrecipe[i].grd2 << " x1" << endl;
 		}
 	}
 	cout << "총 " << cnt << "개의 레시피를 찾았습니다." << endl;
@@ -577,7 +604,7 @@ void PotionShop() {
 			SearchByIngredient(grdName);
 			break;
 		}
-		case 4: { // 1, 2 번으로 선택하여 지급 받아 인벤토리에 추가
+		case 4: {  // 1, 2 번으로 선택하여 지급 받아 인벤토리에 추가
 			int choice = 0;
 			cout << endl << "[ 포션 지급 ]" << endl;
 			cout << "1. HP포션  2. MP포션" << endl;
@@ -599,7 +626,7 @@ void PotionShop() {
 			}
 			break;
 		}
-		case 5: { // 1, 2 번으로 선택하여 인벤토리에 있을 때만 반환
+		case 5: {  // 1, 2 번으로 선택하여 인벤토리에 있을 때만 반환
 			int choice = 0;
 			cout << endl << "[ 공병 반환 ]" << endl;
 			cout << "1. HP포션  2. MP포션" << endl;
@@ -607,8 +634,10 @@ void PotionShop() {
 			cin >> choice;
 
 			string targetName = "";
-			if (choice == 1) targetName = "HP포션";
-			else if (choice == 2) targetName = "MP포션";
+			if (choice == 1)
+				targetName = "HP포션";
+			else if (choice == 2)
+				targetName = "MP포션";
 			else {
 				cout << "잘못된 번호입니다." << endl;
 				break;
@@ -617,13 +646,15 @@ void PotionShop() {
 			// 인벤토리에 소지하고 있는지 확인
 			int itemIdx = inventory.FindItemByName(targetName);
 			if (itemIdx == -1) {
-				cout << "-> 인벤토리에 " << targetName << "이(가) 없어 반환할 수 없습니다!" << endl;
+				cout << "-> 인벤토리에 " << targetName
+					<< "이(가) 없어 반환할 수 없습니다!" << endl;
 			}
 			else {
 				// 재고 추가 성공 시 인벤토리에서 아이템 제거
 				if (potionManager.ReturnPotion(targetName)) {
 					inventory.erase(itemIdx);
-					cout << "-> 인벤토리에서 " << targetName << " 1개를 반환 처리했습니다." << endl;
+					cout << "-> 인벤토리에서 " << targetName
+						<< " 1개를 반환 처리했습니다." << endl;
 				}
 			}
 			break;
@@ -642,8 +673,8 @@ void PotionShop() {
 // 메인
 int main() {
 	// STEP 7 포션 제작소 레시피 및 재고 등록
-	PotionRecipe recipe1 = { "HP포션" , "허브" , "맑은물" };
-	PotionRecipe recipe2 = { "MP포션" , "허브", "베리" };
+	PotionRecipe recipe1 = { "HP포션", "허브", "맑은물" };
+	PotionRecipe recipe2 = { "MP포션", "허브", "베리" };
 
 	potionrecipe.push_back(recipe1);
 	potionrecipe.push_back(recipe2);
