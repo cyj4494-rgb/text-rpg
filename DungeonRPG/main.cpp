@@ -18,6 +18,8 @@
 #include "skeleton.h"
 #include "slime.h"
 
+//브렌치 테스트
+
 using namespace std;
 
 // 템플릿 클래스 인벤토리
